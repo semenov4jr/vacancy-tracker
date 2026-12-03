@@ -41,18 +41,18 @@ func (e *FieldError) Error() string {
 	return e.Field + ": " + e.Err.Error()
 }
 
-func (e *FieldError) Unwrap() error {
-	return e.Err
-}
-
 type Vacancy struct {
 	Company string
 	Grade   string
 	Salary  int
 }
 
-func ChechTheCommand(command string) bool {
+func CheckTheCommand(command string) bool {
 	return command == "add" || command == "list" || command == "top"
+}
+
+func CheckTheGrade(grade string) bool {
+	return grade == "Junior" || grade == "Middle" || grade == "Senior"
 }
 
 func main() {
@@ -63,7 +63,7 @@ func main() {
 		if len(parts) == 0 {
 			continue
 		}
-		if !ChechTheCommand(parts[0]) {
+		if !CheckTheCommand(parts[0]) {
 			fmt.Println(ErrInvalidCommand)
 			continue
 		}
@@ -72,6 +72,10 @@ func main() {
 			// добавить вакансию
 			if len(parts) != 4 {
 				fmt.Println(ErrInvalidNumberOfArguments)
+				continue
+			}
+			if !CheckTheGrade(parts[2]) {
+				fmt.Println(ErrInvalidGrade)
 				continue
 			}
 			salary, err := strconv.Atoi(parts[3])
@@ -91,17 +95,21 @@ func main() {
 			fmt.Printf("%+v\n", vacancies)
 		case "top":
 			// sort.Slice из урока про мапы
-			if len(vacancies) == 0 {
-				fmt.Println(ErrNoVacancies)
-				continue
-			}
 			if len(parts) != 2 {
 				fmt.Println(ErrInvalidNumberOfArguments)
+				continue
+			}
+			if len(vacancies) == 0 {
+				fmt.Println(ErrNoVacancies)
 				continue
 			}
 			n, err := strconv.Atoi(parts[1])
 			if err != nil {
 				fmt.Println(ErrInvalidN)
+				continue
+			}
+			if n <= 0 {
+				fmt.Println([]string{})
 				continue
 			}
 			if len(vacancies) < n {
